@@ -38,7 +38,10 @@ import { FormInput } from "../formComponents/FormInput";
 import { FormCombobox } from "../formComponents/FormCombobox";
 import { FormSelect } from "../formComponents/FormSelect";
 import FormDatePicker from "../formComponents/FormDatePicker";
-import { int32 } from "zod";
+import FormTextArea from "../formComponents/FormTextArea";
+import FormCheckbox from "../formComponents/FormCheckbox";
+import FormSwitch, { FormSwitchCard } from "../formComponents/FormSwitch";
+import FormRadioGroup from "../formComponents/FormRadioGroup";
 
 export default function RHForm() {
   const [cases, setCases] = useState<ICase[]>([]);
@@ -108,6 +111,28 @@ export default function RHForm() {
       value: cs.caseComplexityId.toString(),
     }));
   }, [masterData]);
+
+  const notificatinItems = [
+    {
+      id: "1",
+      label: "None",
+      value: "NONE",
+      description: "No Notifications will sent ",
+      disabled: true,
+    },
+    {
+      id: "2",
+      label: "SMS",
+      value: "SMS",
+      description: "Notifications will be sent via SMS",
+    },
+    {
+      id: "3",
+      label: "Email",
+      value: "EMAIL",
+      description: "Notifications will be sent via Email",
+    },
+  ];
 
   useEffect(() => {
     loadMasterData()
@@ -270,8 +295,7 @@ export default function RHForm() {
                   label="Case Amount"
                   placeholder="Enter case amount"
                   type="number"
-                  steps="0.01"
-                  min={0}
+                  step={1}
                 />
 
                 <FormInput<CaseFormModel>
@@ -280,6 +304,80 @@ export default function RHForm() {
                   label="Bail Amount"
                   placeholder="Enter bail amount"
                   type="number"
+                />
+              </div>
+
+              {/* ROW 7: Case and Amount note */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormTextArea<CaseFormModel>
+                  id="caseNote"
+                  name="caseNote"
+                  required={true}
+                  label="Case Note"
+                  placeholder="Enter a note"
+                />
+
+                <FormTextArea<CaseFormModel>
+                  id="caseAmountNote"
+                  name="caseAmountNote"
+                  label="Case Amount Note"
+                  placeholder="Enter note for case amount"
+                />
+              </div>
+
+              {/* ROW 8: Checkboxes */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormCheckbox<CaseFormModel>
+                  id="isAGNamed"
+                  name="isAGNamed"
+                  required={true}
+                  label="Is AG Named"
+                />
+
+                <FormCheckbox<CaseFormModel>
+                  id="preliminaryActivity"
+                  name="preliminaryActivity"
+                  label="Preliminary Activty"
+                />
+              </div>
+
+              {/* ROW 8: Switch */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormSwitch<CaseFormModel>
+                  id="hasAdditionalDetails"
+                  name="hasAdditionalDetails"
+                  required={true}
+                  label="Has additional details"
+                  description="Enable supplementary schedules, filings, and audit tracking."
+                />
+
+                <FormSwitchCard<CaseFormModel>
+                  id="hasAdditionalDetails"
+                  name="hasAdditionalDetails"
+                  required={true}
+                  disabled={true}
+                  label="Has additional details"
+                  description="Enable supplementary schedules, filings, and audit tracking."
+                />
+              </div>
+
+              {/* ROW 8: Radio */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormRadioGroup<CaseFormModel>
+                  id="notificationModeId"
+                  name="notificationModeId"
+                  label="Notification Mode"
+                  description="Select the mode you want to get notified"
+                  items={notificatinItems}
+                />
+
+                <FormRadioGroup<CaseFormModel>
+                  id="notificationModeId"
+                  name="notificationModeId"
+                  label="Notification Mode"
+                  description="Select the mode you want to get notified"
+                  items={notificatinItems}
+                  itemStyle="card"
                 />
               </div>
             </CardContent>

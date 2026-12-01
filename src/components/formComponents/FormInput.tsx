@@ -6,40 +6,32 @@ import {
 } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
+import type { InputHTMLAttributes } from "react";
 
-type NumberInputProps = {
-  type: "number";
-  steps?: string;
-  min?: number;
-  max?: number;
-};
+type FormInputType = "number" | "text";
 
-export interface TextInputProps {
-  type: "text";
-}
-
-export type FormInputProps<T extends FieldValues> = (
-  | TextInputProps
-  | NumberInputProps
-) & {
-  type: string;
+export interface FormInputProps<T extends FieldValues> extends Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "name" | "type"
+> {
+  type: FormInputType;
   id: string;
   name: Path<T>;
   label: string;
-  placeholder: string;
   isRequired?: boolean;
-};
+}
 
 export function FormInput<T extends FieldValues>({
-  type,
+  type = "text",
   id,
   name,
   label,
-  placeholder,
   isRequired = false,
+  ...props
 }: FormInputProps<T>) {
   const { control } = useFormContext<T>();
-  const { field, fieldState } = useController({ name, control });
+  const { fieldState, field } = useController({ control, name });
+
   const errorId = `${id}-error`;
 
   return (
@@ -48,17 +40,19 @@ export function FormInput<T extends FieldValues>({
         {label} {isRequired && <span className="text-destructive">*</span>}
       </FieldLabel>
       <Input
+        {...props}
         id={id}
         type={type}
         name={name}
-        placeholder={placeholder}
+        required={isRequired}
+        value={toDisplayValue(type, field.value, isRequired)}
         aria-invalid={fieldState.invalid}
         aria-describedby={fieldState.invalid ? errorId : undefined}
-        onChange={field.onChange}
+        onChange={(e) =>
+          field.onChange(toStoredValue(type, e.target.value, isRequired))
+        }
         onBlur={() => field.onBlur()}
         ref={(r) => field.ref(r)}
-        min={min}
-        step={steps}
       />
       {fieldState.invalid && (
         <FieldError id={errorId} errors={[fieldState.error]} />
@@ -66,3 +60,24 @@ export function FormInput<T extends FieldValues>({
     </Field>
   );
 }
+
+const toDisplayValue = (
+  type: FormInputType,
+  value: unknown,
+  isRequired: boolean,
+): string => {
+  if (type == "text") return (value as string) ?? "";
+  if (value == null) return "";
+  if (isRequired && value === 0) return "";
+  return String(value);
+};
+
+const toStoredValue = (
+  type: FormInputType,
+  value: string,
+  isRequired: boolean,
+): string | number | null => {
+  if (type === "text") return value;
+  if (value === "") return isRequired ? 0 : null;
+  return Number(value);
+};

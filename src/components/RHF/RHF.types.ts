@@ -12,7 +12,7 @@ export const CaseFormSchema = z.object({
     caseTypeIds: z.array(z.number()).min(1,'Case type is required'),
     caseSubTypeIds: z.array(z.number()).nullable(),
     caseNumber : z.string().min(1, 'case number is required'),
-    referenceNumber: z.string(),
+    referenceNumber: z.string().nullable(),
     caseStatusId: z.number().min(1, 'case status is required'),
     caseComplexityId: z.number().nullable(),
     submittedDate: z.date('Submitted date is required'),
@@ -22,10 +22,10 @@ export const CaseFormSchema = z.object({
     caseAmount: z.number().min(1,'case amount is required'),
     bailAmount: z.number().nullable(),
     caseNote: z.string().min(1,'case note is required'),
-    caseAmountNote: z.string(),
-    isAGNamed: z.boolean().refine((value) => value === true, {message: 'isAGNamed Required'}),
+    caseAmountNote: z.string().nullable(),
+    isAGNamed: z.boolean().refine((value) => value === true, {message: 'AG name is Required'}),
     preliminaryActivity: z.boolean().nullable(),
-    hasAdditionalDetails: z.boolean(),
+    hasAdditionalDetails: z.boolean().refine(v => v === true, {message: "Please confirm has additional details"}),
     notificationModeId: z.enum(["SMS", "EMAIL" , "NONE"]),
 });
 
