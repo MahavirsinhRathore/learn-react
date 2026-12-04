@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/inter";
 
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -128,3 +129,6 @@
     @apply font-sans;
     }
 }
+
+
+

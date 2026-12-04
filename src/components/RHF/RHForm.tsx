@@ -37,11 +37,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormInput } from "../formComponents/FormInput";
 import { FormCombobox } from "../formComponents/FormCombobox";
 import { FormSelect } from "../formComponents/FormSelect";
-import FormDatePicker from "../formComponents/FormDatePicker";
 import FormTextArea from "../formComponents/FormTextArea";
 import FormCheckbox from "../formComponents/FormCheckbox";
-import FormSwitch, { FormSwitchCard } from "../formComponents/FormSwitch";
-import FormRadioGroup from "../formComponents/FormRadioGroup";
+import FormSwitch from "../formComponents/FormSwitch";
+import FormRadioGroup, {
+  type IRadioGroupOption,
+} from "../formComponents/FormRadioGroup";
+import FormDateTimePicker from "../formComponents/FormDatePicker";
+import CustomDateTimePicker from "../CustomDateTimePicker";
 
 export default function RHForm() {
   const [cases, setCases] = useState<ICase[]>([]);
@@ -112,7 +115,7 @@ export default function RHForm() {
     }));
   }, [masterData]);
 
-  const notificatinItems = [
+  const notificatinItems: IRadioGroupOption[] = [
     {
       id: "1",
       label: "None",
@@ -145,6 +148,10 @@ export default function RHForm() {
 
   const handleFormSubmit = (formData: CaseFormModel) => {
     console.log(formData);
+  };
+
+  const handleFormRest = () => {
+    methods.reset();
   };
 
   return (
@@ -269,21 +276,10 @@ export default function RHForm() {
               </div>
               {/* ROW 4: Submitted and Closed date */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormDatePicker<CaseFormModel>
+                <CustomDateTimePicker<CaseFormModel>
                   id="submittedDate"
                   name="submittedDate"
-                  isRequired={true}
                   label="Submitted Date"
-                  placeHolder="Select date"
-                  dateFormat="yyyy-MM-dd"
-                />
-
-                <FormDatePicker<CaseFormModel>
-                  id="closedDate"
-                  name="closedDate"
-                  label="Closed Date"
-                  placeHolder="Select date"
-                  dateFormat="yyyy-MM-dd"
                 />
               </div>
               {/* ROW 6: Case and Bail Amount */}
@@ -341,7 +337,7 @@ export default function RHForm() {
                 />
               </div>
 
-              {/* ROW 8: Switch */}
+              {/* ROW 9: Switch */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormSwitch<CaseFormModel>
                   id="hasAdditionalDetails"
@@ -350,7 +346,7 @@ export default function RHForm() {
                   label="Has additional details"
                   description="Enable supplementary schedules, filings, and audit tracking."
                 />
-
+                {/* 
                 <FormSwitchCard<CaseFormModel>
                   id="hasAdditionalDetails"
                   name="hasAdditionalDetails"
@@ -358,10 +354,10 @@ export default function RHForm() {
                   disabled={true}
                   label="Has additional details"
                   description="Enable supplementary schedules, filings, and audit tracking."
-                />
+                /> */}
               </div>
 
-              {/* ROW 8: Radio */}
+              {/* ROW 10: Radio */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <FormRadioGroup<CaseFormModel>
                   id="notificationModeId"
@@ -371,14 +367,14 @@ export default function RHForm() {
                   items={notificatinItems}
                 />
 
-                <FormRadioGroup<CaseFormModel>
+                {/* <FormRadioGroup<CaseFormModel>
                   id="notificationModeId"
                   name="notificationModeId"
                   label="Notification Mode"
                   description="Select the mode you want to get notified"
                   items={notificatinItems}
                   itemStyle="card"
-                />
+                /> */}
               </div>
             </CardContent>
 
@@ -390,6 +386,7 @@ export default function RHForm() {
                 type="button"
                 variant="outline"
                 className="w-full sm:w-auto"
+                onClick={handleFormRest}
               >
                 Reset Form
               </Button>

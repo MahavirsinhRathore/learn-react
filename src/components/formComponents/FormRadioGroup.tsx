@@ -4,18 +4,11 @@ import {
   type FieldValues,
   type Path,
 } from "react-hook-form";
-import {
-  FieldSet,
-  FieldLegend,
-  FieldDescription,
-  Field,
-  FieldLabel,
-  FieldContent,
-} from "../ui/field";
+import { FieldDescription, Field, FieldLabel, FieldContent } from "../ui/field";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import type { ComponentProps } from "react";
 
-export interface IRadioGroupItem {
+export interface IRadioGroupOption {
   id: string;
   label: string;
   value: string;
@@ -30,7 +23,7 @@ interface IFormRadioGroupProps<T extends FieldValues> extends Omit<
   id: string;
   name: Path<T>;
   label: string;
-  items: IRadioGroupItem[];
+  items: IRadioGroupOption[];
   itemStyle?: "default" | "card";
   description?: string;
 }
@@ -48,8 +41,8 @@ export default function FormRadioGroup<T>({
   const { field, fieldState } = useController({ name, control });
 
   return (
-    <FieldSet>
-      <FieldLegend variant="label">{label}</FieldLegend>
+    <Field>
+      <FieldLabel>{label}</FieldLabel>
       {description && <FieldDescription>{description}</FieldDescription>}
       <RadioGroup
         {...rest}
@@ -64,13 +57,17 @@ export default function FormRadioGroup<T>({
       >
         {items.map((item) =>
           itemStyle === "default" ? (
-            <RadioGroupItemDefault item={item} invalid={fieldState.invalid} />
+            <RadioGroupItemDefault
+              key={item.id}
+              item={item}
+              invalid={fieldState.invalid}
+            />
           ) : (
-            <RadioGroupItemCard item={item} invalid={true} />
+            <RadioGroupItemCard key={item.id} item={item} invalid={true} />
           ),
         )}
       </RadioGroup>
-    </FieldSet>
+    </Field>
   );
 }
 
@@ -78,7 +75,7 @@ function RadioGroupItemCard({
   item,
   invalid,
 }: {
-  item: IRadioGroupItem;
+  item: IRadioGroupOption;
   invalid: boolean;
 }) {
   return (
@@ -92,12 +89,11 @@ function RadioGroupItemDefault({
   item,
   invalid,
 }: {
-  item: IRadioGroupItem;
+  item: IRadioGroupOption;
   invalid: boolean;
 }) {
   return (
     <Field
-      key={item.id}
       orientation="horizontal"
       data-invalid={invalid}
       data-disabled={item.disabled}
